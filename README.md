@@ -118,7 +118,7 @@ Model Intelligence now reports real source coverage, initial versus follow-up ob
 - [Android / fresh Termux prerequisites](android/README.md#fresh-termux-prerequisites) (separate platform guide)
 - [Installation and troubleshooting](docs/installation-first-run.md#troubleshooting)
 - [Historical upgrade guide for 4.12.1](docs/upgrade-4.12.1.md)
-- [Architecture](docs/architecture-v2-agnostic.md)
+- [Architecture](docs/architecture-v2.md)
 - [Governed cost and performance routing](docs/cost-aware-openrouter-routing.md) — provider-neutral budgets and rate ceilings with an optional OpenRouter translation
 - [Governed Model Improvement](docs/model-improvement.md) — immutable baselines, isolated candidates, independent evaluation, Work Board stages and explicit promotion approval
 - [4.11 promotion and rollback qualification](docs/evidence/AGENT_CONTROL_4.11_PROMOTION_ROLLBACK_QUALIFICATION.md)
