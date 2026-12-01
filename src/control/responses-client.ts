@@ -1,6 +1,6 @@
 import type {ProviderDefinition} from './providers.js';
 export interface ResponsesProof {ok: boolean; text: string; status: number; latencyMs: number; raw?: unknown;}
-function extractText(body: any) { if (typeof body?.output_text === 'string') return body.output_text; for (const item of body?.output ?? []) for (const content of item?.content ?? []) if (typeof content?.text === 'string') return content.text; return ''; }
+function extractText(body: any) { if (typeof body?.output_text === 'string' && body.output_text.length > 0) return body.output_text; for (const item of body?.output ?? []) for (const content of item?.content ?? []) if (typeof content?.text === 'string') return content.text; return ''; }
 
 export async function proveResponsesProvider(provider: ProviderDefinition, prompt = 'Reply exactly: AGENT-CONTROL-PROVIDER-OK', timeoutMs = 30000): Promise<ResponsesProof> {
   if (!provider.baseUrl || provider.wireApi !== 'responses') throw new Error('provider is not a Responses endpoint');

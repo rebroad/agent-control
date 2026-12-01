@@ -272,7 +272,7 @@ function extractFinishReason(payload: Record<string, unknown>, wire: string) {
 
 function extractOutput(payload: Record<string, unknown>, wire: string) {
   if (wire === 'chat-completions') { const choices = Array.isArray(payload.choices) ? payload.choices : []; const message = choices[0] && typeof choices[0] === 'object' ? (choices[0] as Record<string, unknown>).message : undefined; return message && typeof message === 'object' ? String((message as Record<string, unknown>).content ?? '') : ''; }
-  if (typeof payload.output_text === 'string') return payload.output_text;
+  if (typeof payload.output_text === 'string' && payload.output_text.length > 0) return payload.output_text;
   const output = Array.isArray(payload.output) ? payload.output : [];
   return output.flatMap(item => item && typeof item === 'object' && (item as Record<string, unknown>).type === 'message' && Array.isArray((item as Record<string, unknown>).content) ? (item as Record<string, unknown>).content as unknown[] : []).map(item => item && typeof item === 'object' && (item as Record<string, unknown>).type === 'output_text' ? (item as Record<string, unknown>).text : '').filter(item => typeof item === 'string').join('');
 }
