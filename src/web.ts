@@ -203,6 +203,12 @@ if (mallowVoiceConfig) {
       const {LocalWhisperSpeechRecognitionProvider}=await import('./control/local-whisper-speech-recognition-provider.js');
       poeRecognition=new LocalWhisperSpeechRecognitionProvider(settings.recognition.command,settings.recognition.model??'base');
     }
+    if(settings.synthesis?.provider==='local-espeak'){
+      const {LocalEspeakSpeechProvider}=await import('./control/local-espeak-speech-provider.js');
+      const voiceName=settings.synthesis.voice??'en-gb',voice={id:voiceName,kind:'generic' as const,provider:'local-espeak',modelRevision:settings.synthesis.modelRevision??'espeak-ng-system',seed:0};
+      const provider=new LocalEspeakSpeechProvider(settings.synthesis.command,voice,voiceName,settings.synthesis.speed??165);
+      poeSpeech=provider;poeVoice=voice;
+    }
     if(!poeSpeech&&!poeRecognition)throw new Error('poe_voice_configuration_invalid');
   } catch {process.stderr.write('Optional Mallow voice configuration unavailable; text conversation remains active.\n');}
 }
