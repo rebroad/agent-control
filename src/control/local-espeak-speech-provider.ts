@@ -7,6 +7,26 @@ import type {CapabilityHealth, SpeechMetrics, SpeechProvider, VoiceIdentity} fro
 import {validateAudio, validateVoice} from './social-voice-providers.js';
 
 const MAX_SPOKEN_TEXT=4_000,MAX_AUDIO_BYTES=8*1024*1024;
+const PLAYBACK_PREROLL_MS=1_000;
+
+function addPlaybackPreroll(bytes:Buffer){
+  if(bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WAVE')throw new Error('local_espeak_audio_invalid');
+  let format:number|undefined,sampleRate:number|undefined,blockAlign:number|undefined,dataOffset=-1,dataLength=-1;
+  for(let offset=12;offset+8<=bytes.length;){
+    const id=bytes.toString('ascii',offset,offset+4),length=bytes.readUInt32LE(offset+4),start=offset+8;
+    if(start+length>bytes.length)throw new Error('local_espeak_audio_invalid');
+    if(id==='fmt '&&length>=16){format=bytes.readUInt16LE(start);sampleRate=bytes.readUInt32LE(start+4);blockAlign=bytes.readUInt16LE(start+12);}
+    if(id==='data'){dataOffset=start;dataLength=length;break;}
+    offset=start+length+(length%2);
+  }
+  if(format!==1||!sampleRate||!blockAlign||dataOffset<0||dataLength<0)throw new Error('local_espeak_audio_invalid');
+  const silenceLength=Math.ceil(PLAYBACK_PREROLL_MS*sampleRate/1000/blockAlign)*blockAlign;
+  if(bytes.length+silenceLength>MAX_AUDIO_BYTES)throw new Error('local_espeak_audio_invalid');
+  const output=Buffer.concat([bytes.subarray(0,dataOffset),Buffer.alloc(silenceLength),bytes.subarray(dataOffset)]);
+  output.writeUInt32LE(output.length-8,4);
+  output.writeUInt32LE(dataLength+silenceLength,dataOffset-4);
+  return output;
+}
 
 function temporaryRoot(){
   if(process.env.PREFIX)return path.join(process.env.PREFIX,'tmp');
@@ -54,7 +74,7 @@ export class LocalEspeakSpeechProvider implements SpeechProvider {
         if(input.signal.aborted)abort();
       });
       const info=await stat(output);if(info.size<44||info.size>MAX_AUDIO_BYTES)throw new Error('local_espeak_audio_invalid');
-      const bytes=await readFile(output);validateAudio(bytes,'audio/wav');
+      const bytes=addPlaybackPreroll(await readFile(output));validateAudio(bytes,'audio/wav');
       const metrics:SpeechMetrics={provider:this.id,host:'controller-local',model:this.voice.modelRevision,elapsedMs:Date.now()-started,audioSeconds:null,rtf:null,firstAudioMs:null,memoryBytes:null};
       return {bytes,mime:'audio/wav',metrics};
     }finally{await rm(directory,{recursive:true,force:true});}
