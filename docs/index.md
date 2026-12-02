@@ -1,14 +1,14 @@
 # Agent Control documentation
 
-**Stable: [Agent Control 4.12.1](https://github.com/lozknowles/agent-control/releases/tag/v4.12.1).**
+**Latest published release: [Agent Control 4.20.0](https://github.com/lozknowles/agent-control/releases/tag/v4.20.0).**
 
 - [Install Agent Control](installation-first-run.md)
-- [Upgrade an existing installation](upgrade-4.12.1.md)
+- [Historical upgrade guide for 4.12.1](upgrade-4.12.1.md)
 - [Real installation screenshots](public-installation-journey.md)
 - [Meet Mallow and the crew](crew-guide.md)
 - [Troubleshooting](installation-first-run.md#troubleshooting)
-- [Release notes](release-notes-4.12.1.md)
-- [Complete release readiness](release-verification-4.12.1.md)
+- [Release notes](release-notes-4.20.0.md)
+- [Release qualification](evidence/agent-control-4.20-context-runtime-qualification.md)
 - [Current and historical limitations ledger](KNOWN_LIMITATIONS.md)
 - [Governed Model Improvement](model-improvement.md)
 - [Dynamic Work Board and hierarchical containment](dynamic-work-board.md)
@@ -47,6 +47,6 @@ projection for standard operating-system log tools and third-party ingestion.
 
 - [Phone-hosted local model for governed computer use](phone-hosted-local-model-computer-use.md)
 
-## Prepared 4.13.0 candidate
+## Historical 4.13.0 candidate
 
 [Release notes](release-notes-4.13.0.md) · [Install, upgrade and rollback](upgrade-4.13.md) · [Qualification boundaries](release-verification-4.13.0.md)

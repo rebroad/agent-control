@@ -61,12 +61,12 @@ Mallow is your floating guide. The established crew helps explain dispatch, revi
 
 <a id="install"></a>
 
-## Install Agent Control 4.12.1
+## Install Agent Control 4.20.0
 
 Install on Linux with Node.js 24, npm, Git and Bash:
 
 ```bash
-git clone --branch v4.12.1 https://github.com/lozknowles/agent-control.git
+git clone --branch v4.20.0 https://github.com/lozknowles/agent-control.git
 cd agent-control
 git rev-parse HEAD
 ./scripts/bootstrap-agent-control.sh --check --target "$PWD"
@@ -77,7 +77,7 @@ export AGENT_CONTROL_WEB_OPERATOR_TOKEN
 npm run web
 ```
 
-Choose a private operator token of at least 32 characters and keep it in your password manager. Open **http://127.0.0.1:4310**, select **Authenticate to start discovery**, and enter that token. Then select **Discover my environment**. Follow the [illustrated installation guide](docs/installation-first-run.md) through Discovery and the first governed job.
+Choose a private operator token of at least 32 characters and keep it in your password manager. For an SSH install, [forward the dashboard port](docs/installation-first-run.md#open-the-dashboard-from-another-computer) first. Open **http://127.0.0.1:4310**, select **Authenticate to start discovery**, and enter your token. Then select **Discover my environment**. Follow the [illustrated installation guide](docs/installation-first-run.md) through Discovery and the first governed job.
 
 A GPU, model server, paid API, Codex, VPN and Home Assistant are optional capabilities, not dashboard prerequisites.
 
@@ -117,13 +117,13 @@ Model Intelligence now reports real source coverage, initial versus follow-up ob
 
 - [Android / fresh Termux prerequisites](android/README.md#fresh-termux-prerequisites) (separate platform guide)
 - [Installation and troubleshooting](docs/installation-first-run.md#troubleshooting)
-- [Safe existing-install upgrade](docs/upgrade-4.12.1.md)
+- [Historical upgrade guide for 4.12.1](docs/upgrade-4.12.1.md)
 - [Architecture](docs/architecture-v2-agnostic.md)
 - [Governed cost and performance routing](docs/cost-aware-openrouter-routing.md) — provider-neutral budgets and rate ceilings with an optional OpenRouter translation
 - [Governed Model Improvement](docs/model-improvement.md) — immutable baselines, isolated candidates, independent evaluation, Work Board stages and explicit promotion approval
 - [4.11 promotion and rollback qualification](docs/evidence/AGENT_CONTROL_4.11_PROMOTION_ROLLBACK_QUALIFICATION.md)
 - [Security](SECURITY.md) and [contributing](CONTRIBUTING.md)
-- [Release notes](docs/release-notes-4.12.1.md)
+- [Release notes](docs/release-notes-4.20.0.md)
 - [Accepted RC assessment and evidence](docs/release-candidate-4.6.md)
 
 Historical versioned reports remain available under `docs/`; use the installation guide above for this release.

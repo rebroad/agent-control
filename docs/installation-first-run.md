@@ -1,8 +1,8 @@
-# Install Agent Control 4.10.0
+# Install Agent Control 4.20.0
 
-[Documentation](index.md) · [README](../README.md) · [Existing installation upgrade](upgrade-4.10.md)
+[Documentation](index.md) · [README](../README.md)
 
-This guide targets **Agent Control 4.10.0**. See the [release verification](release-verification-4.10.0.md), [release notes](release-notes-4.10.0.md), [nested execution guide](nested-execution-environments.md), and [known 4.7 foundation limitations](known-limitations-4.7.md).
+This guide targets **Agent Control 4.20.0**. See the [release qualification](evidence/agent-control-4.20-context-runtime-qualification.md), [release notes](release-notes-4.20.0.md), [nested execution guide](nested-execution-environments.md), and [known limitations](known-limitations-4.20.md).
 
 ## Prerequisites
 
@@ -10,21 +10,21 @@ Required for the Linux journey below: **Node.js 24**, npm, Git, Bash, a browser,
 
 Optional capabilities: GPU telemetry, Ollama, llama.cpp, Codex, configured API providers, remote transports, mobile nodes and Home Assistant. None is required to start the dashboard or complete the provider-free observation job.
 
-Linux is the physically tested journey in this report. Other platform bootstrap scripts exist; this report does not claim a new physical Windows, macOS or Android installation test.
+On Sentinel, the v4.20.0 bootstrap and authenticated dashboard startup passed on Linux with Node.js 24. The illustrated Discovery and first-job steps below use captures from earlier releases.
 
 ## Clone and install
 
 Use a new directory rather than an existing dirty checkout.
 
 ```bash
-git clone --branch v4.10.0 https://github.com/lozknowles/agent-control.git
+git clone --branch v4.20.0 https://github.com/lozknowles/agent-control.git
 cd agent-control
 git rev-parse HEAD
 ./scripts/bootstrap-agent-control.sh --check --target "$PWD"
 ./scripts/bootstrap-agent-control.sh --install --role control --target "$PWD"
 ```
 
-Record the printed commit. The branch can advance. Bootstrap checks the repository, installs dependencies without lifecycle scripts, and creates or preserves local configuration. Keep the terminal open.
+Record the printed commit. For `v4.20.0`, expect `a80dac0a4224b247af94e13745c5a6d64ed4bae8`. Git may report detached HEAD when checking out a release tag. Bootstrap checks the repository, installs dependencies without lifecycle scripts, and creates or preserves local configuration. Keep the terminal open.
 
 ## Start
 
@@ -38,6 +38,16 @@ npm run web
 ```
 
 Open **http://127.0.0.1:4310**. Keep this terminal running; Ctrl+C stops this foreground instance. Restart with the same token. Do not start another controller against the same state directory.
+
+### Open the dashboard from another computer
+
+Keep `npm run web` running on the Linux host. On the computer where you will open the browser, start a second terminal and run:
+
+```bash
+ssh -N -L 127.0.0.1:4310:127.0.0.1:4310 -p 22 your-user@your-server
+```
+
+Replace `your-user`, `your-server` and `22` with your SSH username, server name and port. Keep the tunnel open and visit **http://127.0.0.1:4310** in your local browser. If port 4310 is busy on your computer, change the first `4310` in the command to `4311` and open **http://127.0.0.1:4311** instead. Keep the dashboard bound to loopback on the server.
 
 ## What you should see
 
@@ -132,13 +142,14 @@ The [real Energy example](public-installation-journey.md#i--energy) is shared-GP
 | --- | --- |
 | Dashboard does not open | Check that `npm run web` is still running and use the printed loopback URL. Verify Node.js 24 and successful bootstrap. |
 | Port already in use | Stop your own earlier instance, or set `AGENT_CONTROL_WEB_PORT=4311` before starting this instance and open port 4311. Do not stop an unknown service. |
+| Dashboard opens on the server only | [Forward the loopback port over SSH](#open-the-dashboard-from-another-computer) and keep the tunnel running. |
 | Authentication required | Enter the token used to start this instance. Restart your own foreground instance with a known private token if needed. |
 | Discovery finds no models / Codex | Install or configure optional tools only if wanted. A working dashboard does not require them. Rerun discovery after an authorised change. |
 | Remote resource unavailable | Check its configured transport and authorisation. The local first scan leaves remote probing disabled. |
 | Estate resource stale | Refresh discovery and inspect its latest check. Old discovery evidence is not current liveness. |
 | GPU not detected | Inspect the host's existing hardware/driver telemetry; containers may not expose a host GPU. Do not infer power from utilisation. |
-| Upgrade job blocked as remote | Use the qualified release path in the upgrade guide; preserve identity/configuration and inspect the denial rather than weakening safety rules. |
+| Upgrade job blocked as remote | Preserve identity and configuration, and inspect the denial before retrying. |
 
 Keep the dashboard on loopback for this journey. No public firewall opening is needed.
 
-[Upgrade safely](upgrade-4.10.md) · [All documentation](index.md) · [Release verification](release-verification-4.10.0.md)
+[All documentation](index.md) · [Release qualification](evidence/agent-control-4.20-context-runtime-qualification.md)
