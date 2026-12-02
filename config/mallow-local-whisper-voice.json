@@ -1,0 +1,7 @@
+{
+  "recognition": {
+    "provider": "local-whisper",
+    "command": "/home/rebroad/bin/transcribe",
+    "model": "base"
+  }
+}
