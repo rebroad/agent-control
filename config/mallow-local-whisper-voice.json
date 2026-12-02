@@ -3,5 +3,12 @@
     "provider": "local-whisper",
     "command": "/home/rebroad/bin/transcribe",
     "model": "base"
+  },
+  "synthesis": {
+    "provider": "local-espeak",
+    "command": "/usr/bin/espeak-ng",
+    "voice": "en-gb",
+    "modelRevision": "espeak-ng-1.52.0",
+    "speed": 165
   }
 }
