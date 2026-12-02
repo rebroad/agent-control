@@ -45,6 +45,15 @@ The adapter uses exact model `gpt-live-1`, `POST /v1/live/sessions`, WebRTC and 
 
 For existing private STT/TTS, set `AGENT_CONTROL_MALLOW_VOICE_CONFIG` to the existing authorised configuration. The historical environment alias remains compatible. `config/mallow-voice.json` illustrates an original voice design; the selected private speech service must explicitly support the actual configured voice identity. Changing this example does not reconfigure a device or running voice service.
 
+Gallery can provide recorded dashboard transcription without a server-side voice service. With Gallery's HTTP server on the private Flip7 address, keep a loopback-only SSH forward open on the Agent Control host:
+
+```sh
+ssh -NT -p 8022 -L 127.0.0.1:21143:10.111.222.1:11435 u0_a486@192.168.192.7
+AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-gallery-voice.json" npm start
+```
+
+Select and initialize `Gemma-3n-E2B-it` in Gallery before starting its HTTP server; its transcription route uses Gallery's selected model. The checked-in `config/mallow-gallery-voice.json` points Agent Control at the local end of the tunnel. The Gallery adapter accepts only a loopback HTTP URL, so the app is not exposed by Agent Control. Gallery supplies recognition only. When no TTS provider is configured, the dashboard speaks replies using the browser's available English voice and labels that as a browser fallback; this is not the configured Mallow voice. Live voice and server-side speech validation still require a TTS provider.
+
 ## Mobile behaviour
 
 Use HTTPS or a phone-local localhost route and allow microphone access. On denial, enable the microphone in browser site settings and retry, or use text. Live speech can be interrupted by speaking; **Stop speaking** additionally mutes local playback immediately. **Resume speaker** re-enables it. **Mute microphone** does not end the billed session. **End voice** closes the session and collects final usage where available.

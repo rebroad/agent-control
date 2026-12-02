@@ -1,0 +1,7 @@
+{
+  "recognition": {
+    "provider": "gallery",
+    "url": "http://127.0.0.1:21143",
+    "model": "Gemma-3n-E2B-it"
+  }
+}
