@@ -3,7 +3,7 @@ import {readBoundedResponse, validateAudio, validateVoice} from './social-voice-
 
 function metrics(value: unknown): SpeechMetrics {
   const m=value as SpeechMetrics;
-  if(!m || ['provider','host','model'].some(key=>typeof (m as any)[key]!=='string'||!(m as any)[key]||(m as any)[key].length>256) || ['elapsedMs','audioSeconds','rtf','firstAudioMs'].some(key=>!Number.isFinite((m as any)[key])||(m as any)[key]<0) || (m.memoryBytes!==null&&(!Number.isFinite(m.memoryBytes)||m.memoryBytes<0))) throw new Error('speech_metrics_invalid');
+  if(!m || ['provider','host','model'].some(key=>typeof (m as any)[key]!=='string'||!(m as any)[key]||(m as any)[key].length>256) || (m.elapsedMs!==null&&(!Number.isFinite(m.elapsedMs)||m.elapsedMs<0)) || ['audioSeconds','rtf','firstAudioMs'].some(key=>(m as any)[key]!==null&&(!Number.isFinite((m as any)[key])||(m as any)[key]<0)) || (m.memoryBytes!==null&&(!Number.isFinite(m.memoryBytes)||m.memoryBytes<0))) throw new Error('speech_metrics_invalid');
   return m;
 }
 

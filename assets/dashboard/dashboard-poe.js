@@ -111,7 +111,17 @@
   window.AgentControlMallow=window.AgentControlMorrow=window.AgentControlPoe={askAbout:focus};
   function decorate(){for(const [selector,kind,key] of [['[data-parcel-id]','parcel','parcelId'],['[data-job]','job','job'],['[data-run]','run','run'],['[data-lane]','lane','lane'],['[data-model-id]','model','modelId'],['[data-bot-character-focus]','crew-member','botCharacterFocus']])for(const node of document.querySelectorAll(selector)){if(node.closest('#poe-workspace'))continue;const host=node.matches('button,a')?node.parentElement:node;if(!host||host.querySelector(`:scope > [data-poe-decoration="${kind}"]`))continue;const id=node.dataset[key];if(!id)continue;const button=document.createElement('button');button.type='button';button.className='button secondary poe-context-button';button.dataset.poeDecoration=kind;button.textContent='Ask Mallow about this';button.addEventListener('click',event=>{event.stopPropagation();focus(kind,id)});host.append(button)}}
   function fail(error){poeView.busy=false;if(tourIndex>=0&&tourSpeech!=='complete')tourSpeech='paused';setLocal('FAILED',`Mallow could not complete that step: ${error.message}. Typed conversation remains available.`);showError(error)}
-  function stopLocal(){sharedStreamController?.abort();if(tourIndex>=0){tourSpeech='paused';tourEpoch++;}q('#poe-play-reply').hidden=true;speechQueue.length=0;poeView.epoch++;if(poeView.audio){poeView.audio.pause();poeView.audio.currentTime=0}if(poeView.playback?.url)URL.revokeObjectURL(poeView.playback.url);poeView.playback=null;poeView.busy=false;setLocal('INTERRUPTED','Speech stopped. Executing jobs are unaffected.')}
+  function speakInBrowser(turn){
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('This browser does not provide speech synthesis');
+    const text=turn.text.replace(/`([^`]+)`/g,'$1').split(/\n\s*\n/).slice(0,2).join('. ').replace(/\s+/g,' ').trim().slice(0,999);
+    if(!text)throw Error('There is no reply text to speak');
+    window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text),voices=window.speechSynthesis.getVoices();utterance.lang='en-GB';utterance.voice=voices.find(voice=>voice.lang.toLowerCase()==='en-gb')||voices.find(voice=>voice.lang.toLowerCase().startsWith('en-'))||null;
+    const epoch=++poeView.epoch;poeView.playback={turnId:turn.id,browserSpeech:true};q('#poe-audio-caption').textContent=text;q('#poe-play-reply').hidden=true;setLocal('SPEAKING','Speaking with this browser’s voice; Mallow’s configured voice service is unavailable.');
+    utterance.onend=()=>{if(epoch!==poeView.epoch||poeView.playback?.turnId!==turn.id)return;poeView.playback=null;if(turn.purpose==='GREETING')sessionStorage.setItem('poe-greeting-spoken:'+turn.id,'yes');if(tourTurn?.id===turn.id&&tourSpeech==='playing')tourSpeech='complete';setLocal(null,'Reply spoken with this browser’s voice; Mallow’s voice service is not configured.');announceNext().catch(fail)};
+    utterance.onerror=event=>{if(epoch!==poeView.epoch||poeView.playback?.turnId!==turn.id)return;poeView.playback=null;setLocal('FAILED',`Browser speech synthesis failed (${event.error}). The reply text remains available.`)};
+    window.speechSynthesis.speak(utterance);if(tourTurn?.id===turn.id)tourSpeech='playing';
+  }
+  function stopLocal(){sharedStreamController?.abort();window.speechSynthesis?.cancel();if(tourIndex>=0){tourSpeech='paused';tourEpoch++;}q('#poe-play-reply').hidden=true;speechQueue.length=0;poeView.epoch++;if(poeView.audio){poeView.audio.pause();poeView.audio.currentTime=0}if(poeView.playback?.url)URL.revokeObjectURL(poeView.playback.url);poeView.playback=null;poeView.busy=false;setLocal('INTERRUPTED','Speech stopped. Executing jobs are unaffected.')}
   async function interrupt(){const turnId=poeView.playback?.turnId||poeView.conversation?.speaking?.turnId;stopLocal();if(poeView.conversation)await post(endpoint('interrupt'),{playbackTurnId:turnId});}
   async function unlock(){
     const AudioContext=window.AudioContext||window.webkitAudioContext;
@@ -191,6 +201,7 @@
   }
   async function speak(turn){
     if(!poeView.voiceEnabled||liveVoice?.active)return;
+    if(!poeView.projection?.voice?.synthesis)return speakInBrowser(turn);
     if(poeView.projection?.voice?.sharedSpeech)return speakShared(turn);
     const epoch=++poeView.epoch;poeView.busy=true;setLocal('THINKING','Preparing and checking the configured voice audio.');
     let audio;try{audio=await post(endpoint('speech'),{turnId:turn.id})}catch(error){if(epoch!==poeView.epoch)return;throw error}if(epoch!==poeView.epoch)return;poeView.busy=false;

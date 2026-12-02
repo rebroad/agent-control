@@ -190,16 +190,22 @@ let poeVoice: import('./control/social-voice-providers.js').VoiceIdentity | unde
 if (mallowVoiceConfig) {
   try {
     const settings=JSON.parse(fs.readFileSync(mallowVoiceConfig,'utf8'));
-    const {PrivateSpeechProvider}=await import('./control/speech-http-provider.js');
-    if(!settings.speechUrl||!settings.tokenEnv||!settings.voice)throw new Error('poe_voice_configuration_invalid');
-    const provider=new PrivateSpeechProvider(settings.voice.provider,settings.speechUrl,process.env[settings.tokenEnv]??'',settings.voice);
-    poeSpeech=provider;poeRecognition=provider;poeVoice=settings.voice;
+    if(settings.speechUrl&&settings.tokenEnv&&settings.voice){
+      const {PrivateSpeechProvider}=await import('./control/speech-http-provider.js');
+      const provider=new PrivateSpeechProvider(settings.voice.provider,settings.speechUrl,process.env[settings.tokenEnv]??'',settings.voice);
+      poeSpeech=provider;poeRecognition=provider;poeVoice=settings.voice;
+    }
+    if(settings.recognition?.provider==='gallery'){
+      const {GallerySpeechRecognitionProvider}=await import('./control/gallery-speech-recognition-provider.js');
+      poeRecognition=new GallerySpeechRecognitionProvider(settings.recognition.url,settings.recognition.model);
+    }
+    if(!poeSpeech&&!poeRecognition)throw new Error('poe_voice_configuration_invalid');
   } catch {process.stderr.write('Optional Mallow voice configuration unavailable; text conversation remains active.\n');}
 }
 const knowledge = new PoeKnowledgeService({root:process.cwd(),version:AGENT_CONTROL_VERSION,sources:JSON.parse(fs.readFileSync('config/poe-knowledge-sources.json','utf8')),configuration:()=>({jobs:jobRuntime.catalog.listJobs(),schedules:jobRuntime.catalog.listSchedules(),models:service.models(),routing:config.modelRouting}),live:(category,question)=>{
   const snapshot=service.snapshot();
   if(category==='usage')return service.usageAnswer(usageQuestionQuery(question??''));
-  if(category==='voice')return {realtime:voiceTransport.availability(),channel:'poe/dashboard',configured:Boolean(poeVoice&&poeSpeech&&poeRecognition),identity:poeVoice?.id??null,synthesisProvider:poeVoice?.provider??null,recognitionEngine:'Not established by this configuration; do not infer from the synthesis provider.',recognitionConfigured:Boolean(poeRecognition),synthesisConfigured:Boolean(poeSpeech),streaming:poeSpeech?.capabilities().streaming??false,readiness:'CONFIGURED_NOT_A_HEALTH_PROBE',whatsapp:'SEPARATE_CHANNEL_NOT_OBSERVED'};
+  if(category==='voice')return {realtime:voiceTransport.availability(),channel:'poe/dashboard',configured:Boolean(poeVoice&&poeSpeech&&poeRecognition),identity:poeVoice?.id??null,synthesisProvider:poeVoice?.provider??null,recognitionEngine:poeRecognition?.id??'not configured',recognitionConfigured:Boolean(poeRecognition),synthesisConfigured:Boolean(poeSpeech),browserSynthesisFallback:!poeSpeech,streaming:poeSpeech?.capabilities().streaming??false,readiness:'CONFIGURED_NOT_A_HEALTH_PROBE',whatsapp:'SEPARATE_CHANNEL_NOT_OBSERVED'};
   if(category==='regression')return readPoeRegression(process.env.AGENT_CONTROL_POE_REGRESSION_FILE);
   if(category==='crew')return snapshot.characterCrew.members.map(member=>({id:member.id,name:member.name,role:member.role,state:member.operationalState,summary:member.summary,freshness:member.freshness}));
   if(category==='models')return {models:service.models(),providers:snapshot.providers,routing:config.modelRouting,learnedSpecialists:service.learnedSpecialists(),deterministicSkills:service.deterministicSkillProjection()};

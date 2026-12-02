@@ -15,7 +15,7 @@ export interface SocialChannelProvider {
   downloadAudio(identity: SocialIdentity, messageId: string): Promise<{bytes: Uint8Array; mime: string}>;
 }
 export interface VoiceIdentity {id: string; kind: 'designed' | 'cloned' | 'generic'; provider: string; modelRevision: string; instruction?: string; referenceSha256?: string; consent?: {basis: 'synthetic-reference' | 'explicit-speaker-consent'; recordedAt: string}; seed: number;}
-export interface SpeechMetrics {provider: string; host: string; model: string; elapsedMs: number; audioSeconds: number; rtf: number; firstAudioMs: number; memoryBytes: number | null;}
+export interface SpeechMetrics {provider: string; host: string; model: string; elapsedMs: number; audioSeconds: number | null; rtf: number | null; firstAudioMs: number | null; memoryBytes: number | null;}
 export interface SpeechProvider {
   readonly id: string;
   capabilities(): {synthesize: boolean; design: boolean; clone: boolean; streaming: boolean};
