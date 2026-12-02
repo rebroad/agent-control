@@ -57,6 +57,8 @@ The Dashboard welcomes you and offers **Authenticate to start discovery**, follo
 
 Primary navigation leads to jobs, maps, models, usage, discovery and Mallow. The welcome guide can be dismissed and reopened. [See the real first-load screen](public-installation-journey.md#a--first-dashboard).
 
+**Ask Mallow** is the main place to talk with Agent Control. Open it from the top navigation or the floating **Ask Mallow** button. Try “What can you do?”, “What is possible with Agent Control?” or “Can you explain this job?” You can describe requests in ordinary language; review and approve any proposed consequential work before it runs.
+
 ## Discover your environment
 
 1. Select **Authenticate to start discovery** and enter the operator token you used at startup.
