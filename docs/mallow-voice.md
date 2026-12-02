@@ -60,10 +60,11 @@ Sign in to Hugging Face in Gallery and accept Google's Gemma terms before downlo
 For host-local recognition through the existing faster-whisper `transcribe` command, use the checked-in `config/mallow-local-whisper-voice.json`:
 
 ```sh
-AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-local-whisper-voice.json" npm run web
+AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-local-whisper-voice.json" \
+AGENT_CONTROL_POE_STATUS_MODEL_ROLE=chatgpt-window-text npm run web
 ```
 
-This config uses the cached `base` model through `/home/rebroad/bin/transcribe`; edit `recognition.command` if that executable is installed elsewhere. Press and hold **Hold to speak** for recorded transcription. Agent Control writes each recording to a private temporary directory, invokes the command without a shell, reads its plain-text result, then removes the directory. Replies use browser speech synthesis when no server TTS provider is configured. This is recorded speech recognition, not continuous live audio.
+This config uses the cached `base` model through `/home/rebroad/bin/transcribe`; edit `recognition.command` if that executable is installed elsewhere. The example model role routes Mallow replies through the configured `chatgpt-window` model; that model must be qualified for `structured-output` as well as `text`. Press and hold **Hold to speak** for recorded transcription. Agent Control writes each recording to a private temporary directory, invokes the command without a shell, reads its plain-text result, then removes the directory. Replies use browser speech synthesis when no server TTS provider is configured. This is recorded speech recognition, not continuous live audio.
 
 ## Mobile behaviour
 
