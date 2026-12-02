@@ -32,6 +32,7 @@
     const primary=new Set(['estate','factory','work-board','usage','home','runtime-map','jobs','models','model-watches','crew','poe','environment']);
     for(const button of [...nav.querySelectorAll('[data-view]')])if(!primary.has(button.dataset.view))advanced.append(button);nav.append(advanced);
     byId('home-discover').onclick=()=>{if(state.operatorAuth!=='authenticated'){openOperator();return;}go('environment');byId('environment-scan-form').scrollIntoView({block:'start'});};
+    document.querySelectorAll('[data-home-first-job]').forEach(button=>button.onclick=()=>{if(state.operatorAuth!=='authenticated'){openOperator();return;}window.AgentControlPoe?.startFirstJob();});
     byId('home-estate').onclick=()=>window.AgentControlRuntimeMap.openEstate();
     byId('home-help').onclick=()=>document.dispatchEvent(new Event('poe:open'));
     byId('home-dismiss').onclick=()=>setDismissed(true);byId('home-restart-guide').onclick=()=>setDismissed(false);

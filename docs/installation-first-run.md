@@ -102,13 +102,12 @@ Select a resource to see evidence, identity, gaps and related work. [Estate and 
 
 ## Watch Agent Control work
 
-Use this provider-free first job; it needs no paid API or model download:
+Use this provider-free first job; it needs no paid API or model download. From the dashboard welcome panel, choose **Propose a read-only first check**. Mallow prepares the registered observation job and shows you its proposal; you do not need to know a job ID or command syntax. If you prefer to type the request yourself, send `Start operator-system-observation@1.1.0`:
 
-1. Open **Mallow** and send: `Start operator-system-observation@1.1.0`.
-2. Review the proposed job and its read-only scope.
-3. Expand **Jobs, schedules, approvals & evidence** and select **Approve this job**.
-4. Open its job detail and **Process Map**. Wait for observation and verification to finish.
-5. Check the final status and evidence. The expected result is **SUCCEEDED**.
+1. Review the proposed job and its read-only scope.
+2. Expand **Jobs, schedules, approvals & evidence** and select **Approve this job**.
+3. Open its job detail and **Process Map**. Wait for observation and verification to finish.
+4. Check the final status and evidence. The expected result is **SUCCEEDED**.
 
 **Process Map shows what Agent Control is doing.** Estate shows what it has available. Process worker/resource links lead back to the Estate inspector. [Actual governed execution](public-installation-journey.md#g--process-map).
 
