@@ -199,6 +199,10 @@ if (mallowVoiceConfig) {
       const {GallerySpeechRecognitionProvider}=await import('./control/gallery-speech-recognition-provider.js');
       poeRecognition=new GallerySpeechRecognitionProvider(settings.recognition.url,settings.recognition.model);
     }
+    if(settings.recognition?.provider==='local-whisper'){
+      const {LocalWhisperSpeechRecognitionProvider}=await import('./control/local-whisper-speech-recognition-provider.js');
+      poeRecognition=new LocalWhisperSpeechRecognitionProvider(settings.recognition.command,settings.recognition.model??'base');
+    }
     if(!poeSpeech&&!poeRecognition)throw new Error('poe_voice_configuration_invalid');
   } catch {process.stderr.write('Optional Mallow voice configuration unavailable; text conversation remains active.\n');}
 }

@@ -48,11 +48,22 @@ For existing private STT/TTS, set `AGENT_CONTROL_MALLOW_VOICE_CONFIG` to the exi
 Gallery can provide recorded dashboard transcription without a server-side voice service. With Gallery's HTTP server on the private Flip7 address, keep a loopback-only SSH forward open on the Agent Control host:
 
 ```sh
-ssh -NT -p 8022 -L 127.0.0.1:21143:10.111.222.1:11435 u0_a486@192.168.192.7
-AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-gallery-voice.json" npm start
+# Terminal 1: use the already verified USB-forwarded Termux SSH host key.
+adb -s <Flip7-USB-serial> forward tcp:28022 tcp:8022
+ssh -NT -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -p 28022 -L 127.0.0.1:21143:192.168.192.7:11435 u0_a486@127.0.0.1
+# Terminal 2:
+AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-gallery-voice.json" npm run web
 ```
 
-Select and initialize `Gemma-3n-E2B-it` in Gallery before starting its HTTP server; its transcription route uses Gallery's selected model. The checked-in `config/mallow-gallery-voice.json` points Agent Control at the local end of the tunnel. The Gallery adapter accepts only a loopback HTTP URL, so the app is not exposed by Agent Control. Gallery supplies recognition only. When no TTS provider is configured, the dashboard speaks replies using the browser's available English voice and labels that as a browser fallback; this is not the configured Mallow voice. Live voice and server-side speech validation still require a TTS provider.
+Sign in to Hugging Face in Gallery and accept Google's Gemma terms before downloading the gated model. Select and initialize `Gemma-3n-E2B-it` in Gallery before starting its HTTP server; its transcription route uses Gallery's selected model. The checked-in `config/mallow-gallery-voice.json` points Agent Control at the local end of the tunnel. The Gallery adapter accepts only a loopback HTTP URL, so the app is not exposed by Agent Control. Gallery supplies recognition only. When no TTS provider is configured, the dashboard speaks replies using the browser's available voice; this is not the configured Mallow voice. Live voice and server-side speech validation still require a TTS provider.
+
+For host-local recognition through the existing faster-whisper `transcribe` command, use the checked-in `config/mallow-local-whisper-voice.json`:
+
+```sh
+AGENT_CONTROL_MALLOW_VOICE_CONFIG="$PWD/config/mallow-local-whisper-voice.json" npm run web
+```
+
+This config uses the cached `base` model through `/home/rebroad/bin/transcribe`; edit `recognition.command` if that executable is installed elsewhere. Press and hold **Hold to speak** for recorded transcription. Agent Control writes each recording to a private temporary directory, invokes the command without a shell, reads its plain-text result, then removes the directory. Replies use browser speech synthesis when no server TTS provider is configured. This is recorded speech recognition, not continuous live audio.
 
 ## Mobile behaviour
 
@@ -77,6 +88,7 @@ Records persist across restart and remain subject to the estate's existing backu
 | Symptom | Interpretation / action |
 | --- | --- |
 | Configuration required | No selected adapter or no credential at its configured reference; use existing speech or text. |
+| `poe_voice_unconfigured` | Recorded **Hold to speak** needs speech recognition; a server voice turn additionally needs a configured TTS provider and voice identity. Recognition-only Gallery or local Whisper supports recorded input with browser speech replies. |
 | Authentication / access denied | Provider rejected the existing credential or model access; inspect the authorised configuration. |
 | Quota exhausted | Provider reported a quota failure; do not infer it from an authentication label. |
 | Rate limited | Provider throttled the request; there is no automatic spend-bearing retry. |
