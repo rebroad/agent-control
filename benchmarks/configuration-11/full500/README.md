@@ -13,7 +13,7 @@ Run the same 500 coding assignments used on 29 December 2026 and compare your re
 
 ## 1. Check the download
 
-Use Node.js 24 and Git. For the live grader use a disposable Linux x86-64 environment with Python 3.12+, Bash, curl, npm and Docker Engine running Linux containers. The pinned Blood SDK targets Linux x86-64. Native Apple Silicon and Windows execution are unverified.
+Use Node.js 22 or newer and Git. For the live grader use a disposable Linux x86-64 environment with Python 3.12+, Bash, curl, npm and Docker Engine running Linux containers. The pinned Blood SDK targets Linux x86-64. Native Apple Silicon and Windows execution are unverified.
 
 ```bash
 git clone --depth 1 https://github.com/lozknowles/agent-control.git

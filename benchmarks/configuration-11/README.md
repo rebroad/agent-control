@@ -10,7 +10,7 @@
 
 ## 1. Replay the scores
 
-You need Git and Node.js 24. This path uses only the files in this folder. It consumes no inference credits and requires no GPU, Docker or npm install.
+You need Git and Node.js 22 or newer. This path uses only the files in this folder. It consumes no inference credits and requires no GPU, Docker or npm install.
 
 ```sh
 git clone --depth 1 https://github.com/lozknowles/agent-control.git

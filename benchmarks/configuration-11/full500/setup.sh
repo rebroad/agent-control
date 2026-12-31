@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# For Linux x86-64 with Docker, Python 3.12+, Node 24 and npm.
+# For Linux x86-64 with Docker, Python 3.12+, Node 22+ and npm.
 set -euo pipefail
 cd "$(dirname "$0")"
 sha256sum -c SHA256SUMS
