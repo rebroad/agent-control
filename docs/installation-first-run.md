@@ -10,7 +10,7 @@ Required for the Linux journey below: **Node.js 24**, npm, Git, Bash, a browser,
 
 Optional capabilities: GPU telemetry, Ollama, llama.cpp, Codex, configured API providers, remote transports, mobile nodes and Home Assistant. None is required to start the dashboard or complete the provider-free observation job.
 
-On Sentinel, the v4.20.0 bootstrap and authenticated dashboard startup passed on Linux with Node.js 24. The illustrated Discovery and first-job steps below use captures from earlier releases.
+The v4.20.0 bootstrap and authenticated dashboard startup passed on Linux with Node.js 24. The illustrated Discovery and first-job steps below use captures from earlier releases.
 
 ## Clone and install
 

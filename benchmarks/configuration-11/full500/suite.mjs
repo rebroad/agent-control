@@ -1,19 +1,24 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { config } from '../route.mjs';
 
 export const root = fileURLToPath(new URL('.', import.meta.url));
-export const read = file => readFileSync(root + file, 'utf8');
+const readBytes = file => readFileSync(root + file);
+export const read = file => {
+  const contents = readBytes(file);
+  return file.endsWith('.gz') ? gunzipSync(contents).toString('utf8') : contents.toString('utf8');
+};
 export const hash = text => createHash('sha256').update(text).digest('hex');
 export const suiteId = hash(read('SHA256SUMS'));
 for (const line of read('SHA256SUMS').trim().split('\n')) {
   const [digest, file] = line.trim().split(/\s+/);
-  assert.equal(hash(read(file)), digest, file + ' changed');
+  assert.equal(createHash('sha256').update(readBytes(file)).digest('hex'), digest, file + ' changed');
 }
-export const tasks = JSON.parse(read('tests.json'));
-export const prompts = JSON.parse(read('prompts.json'));
+export const tasks = JSON.parse(read('tests.json.gz'));
+export const prompts = JSON.parse(read('prompts.json.gz'));
 const specs = JSON.parse(read('tasks.json'));
 const [header, ...lines] = read('reference.csv').trim().split(/\r?\n/);
 export const reference = lines.map(line => {

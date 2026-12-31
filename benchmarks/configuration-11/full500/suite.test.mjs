@@ -44,15 +44,15 @@ test('per-task comparison matches the original independent outcome replay', () =
 });
 
 test('rebuild and fallback withhold the failed answer', () => {
-  const prev = {answer:'SENTINEL_ANSWER',grade:{gate:'tests',diagnostic:'SENTINEL_PUBLIC'}};
+  const prev = {answer:'PRIOR_ANSWER_MARKER',grade:{gate:'tests',diagnostic:'PUBLIC_FAILURE_MARKER'}};
   for (const job of prompts) {
     assert.equal(instruction(job,'11','draft'),job.eleven);
     assert.equal(instruction(job,'11','codex'),job.prompt);
     const fix = instruction(job,'11','repair',prev);
-    assert.match(fix,/SENTINEL_ANSWER/);
+    assert.match(fix,/PRIOR_ANSWER_MARKER/);
     const fresh = instruction(job,'11','rebuild',prev);
-    assert.doesNotMatch(fresh,/SENTINEL_ANSWER/);
-    assert.match(fresh,/SENTINEL_PUBLIC/);
-    assert.doesNotMatch(instruction(job,'11','fallback',prev),/SENTINEL_/);
+    assert.doesNotMatch(fresh,/PRIOR_ANSWER_MARKER/);
+    assert.match(fresh,/PUBLIC_FAILURE_MARKER/);
+    assert.doesNotMatch(instruction(job,'11','fallback',prev),/MARKER/);
   }
 });

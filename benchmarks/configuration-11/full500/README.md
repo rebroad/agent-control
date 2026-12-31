@@ -90,7 +90,7 @@ Send the two files below if you want someone else to compare scores. Keep the ot
 
 ## How to interpret a run
 
-[Tasks](tasks.json), [prompts](prompts.json) and [cases](tests.json) are byte-for-byte copies of the frozen inputs. The example snippets are embedded in the prompts, so no live lesson store is needed. Each answer supplies a review and two code components. The grader checks the three fields, a lightweight component reference, compilation or execution and functional outputs. It does not independently mark the quality of the written review.
+[Tasks](tasks.json), [prompts](prompts.json.gz) and [cases](tests.json.gz) are byte-for-byte copies of the frozen inputs; the prompt and case JSON files are gzip-compressed in the repository and transparently decompressed by the runner. The example snippets are embedded in the prompts, so no live lesson store is needed. Each answer supplies a review and two code components. The grader checks the three fields, a lightweight component reference, compilation or execution and functional outputs. It does not independently mark the quality of the written review.
 
 Every task has eight public cases followed by sixteen held-out cases. Only public failures trigger a retry. Configuration 11 can repair once and then rebuild independently. Configurations 9 and 10 allow one repair. A public pass ends routing even if the held-out score fails. This explains the one local hidden failure in Configuration 11 alongside 429 passes and 70 referrals. The cases are now public for reproducibility. Keep them out of any model or retrieval index used for scoring.
 
